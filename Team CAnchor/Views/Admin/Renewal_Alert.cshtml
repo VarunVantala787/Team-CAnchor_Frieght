@@ -1,0 +1,59 @@
+﻿@model IEnumerable<Team_CAnchor.Models.RenewalAlertViewModel>
+
+@{
+    Layout = "MasterDash";
+}
+
+<div class="container-fluid py-4 px-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold" style="color: #6f42c1;">Renewal Alerts</h2>
+            <p class="text-muted">Upcoming contract renewals and critical alert dates for the next 60 days.</p>
+        </div>
+    </div>
+
+    @foreach (var alert in Model)
+    {
+        var isCritical = alert.AlertStatus == "CRITICAL";
+        var accentClass = isCritical ? "border-danger" : "border-warning";
+        var textColor = isCritical ? "#dc3545" : "#ffc107";
+        var badgeClass = isCritical ? "bg-danger" : "bg-warning";
+
+        <div class="card shadow-sm mb-4 border-0 border-start border-4 @accentClass">
+            <div class="card-body d-flex justify-content-between align-items-center py-4">
+                <div>
+                    <div class="d-flex align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 me-2" style="color: @textColor;">
+                            @alert.ContractNumber - @alert.ClientName
+                        </h5>
+                        <span class="badge @badgeClass text-uppercase" style="font-size: 0.7rem;">@alert.AlertStatus</span>
+                    </div>
+                    <p class="mb-2">
+                        @if (isCritical)
+                        {
+                            <span>Contract is set to expire in <strong>@alert.DaysRemaining days</strong>. Immediate action required.</span>
+                        }
+                        else
+                        {
+                            <span>Renewal window opens in <strong>@alert.DaysRemaining days</strong>. Review terms now.</span>
+                        }
+                    </p>
+                    <small class="text-muted"><i class="far fa-calendar-alt me-1"></i> Expiry Date: @alert.ExpiryDate.ToString("MMM dd, yyyy")</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge @badgeClass mb-3 d-inline-block px-3 py-2">@alert.AlertStatus</span>
+                    <br />
+                    @if (isCritical)
+                    {
+                        <form asp-action="ProcessSendForDrafting" method="post">
+                            <input type="hidden" name="contractId" value="@alert.ContractId" />
+                            <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>Send for Drafting
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
